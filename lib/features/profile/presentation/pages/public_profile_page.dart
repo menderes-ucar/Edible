@@ -105,7 +105,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
     final currentId = context.watch<AuthProvider>().user?.id;
     final isSelf = currentId == widget.userId;
     return Scaffold(
-      backgroundColor: const Color(0xFF2D2D2D),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(context.l10n.text('profile'), style: const TextStyle(fontWeight: FontWeight.w900)),
         actions: [
@@ -255,5 +255,5 @@ class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label, this.light = false});
   final String value; final String label; final bool light;
   @override
-  Widget build(BuildContext context) => Column(children: [Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: light ? Colors.white : null)), Text(label, style: TextStyle(color: light ? Colors.white70 : Colors.grey.shade600))]);
+  Widget build(BuildContext context) => Column(children: [Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: light ? Colors.white : null)), Text(label, style: TextStyle(color: light ? Colors.white70 : Colors.black87))]);
 }

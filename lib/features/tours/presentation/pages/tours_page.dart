@@ -63,7 +63,7 @@ class _ToursPageState extends State<ToursPage> {
     final source = _packages;
     if (source == null) {
       return const Scaffold(
-        backgroundColor: Color(0xFF2D2D2D),
+        backgroundColor: AppColors.background,
         body: Center(child: CircularProgressIndicator()),
       );
     }
@@ -123,10 +123,10 @@ class _ToursPageState extends State<ToursPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2D2D2D),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2D2D2D),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.background,
+        foregroundColor: Colors.black,
         title: Text(context.l10n.text('tours')),
       ),
       body: RefreshIndicator(
@@ -139,7 +139,7 @@ class _ToursPageState extends State<ToursPage> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.primary.withValues(alpha: .16)),
+                border: Border.all(color: AppColors.border),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.darkNavy.withValues(alpha: .08),
@@ -195,13 +195,13 @@ class _ToursPageState extends State<ToursPage> {
                       '${visible.length} ${context.l10n.text('tours')}',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: Colors.black,
                       ),
                     ),
                   ),
                   Text(
                     _sort == TourSort.topRated ? context.l10n.text('featured') : context.l10n.text('favorites'),
-                    style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w800),
                   ),
                 ],
               ),
@@ -263,7 +263,7 @@ class _ToursPageState extends State<ToursPage> {
             if (visible.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 60),
-                child: Center(child: Text(context.l10n.text('noResults'), style: const TextStyle(color: Colors.white70))),
+                child: Center(child: Text(context.l10n.text('noResults'), style: const TextStyle(color: Colors.black87))),
               ),
           ],
         ),

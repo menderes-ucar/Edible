@@ -362,10 +362,10 @@ class _ActionTile extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(color: AppColors.surfaceStrong, borderRadius: BorderRadius.circular(23), border: Border.all(color: color.withValues(alpha: .24)), boxShadow: [BoxShadow(color: AppColors.darkNavy.withValues(alpha: .055), blurRadius: 12, offset: const Offset(0, 5))]),
         child: Row(children: [
-          Container(width: 51, height: 51, decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(17)), child: Icon(icon, color: color, size: 24)),
+          Container(width: 51, height: 51, decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(17)), child: Icon(icon, color: color == AppColors.primary ? AppColors.primaryDark : color, size: 24)),
           const SizedBox(width: 13),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.textPrimary)), const SizedBox(height: 3), Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: AppColors.textMuted, fontWeight: FontWeight.w600))])),
-          if (showArrow) Container(width: 34, height: 34, decoration: BoxDecoration(color: color.withValues(alpha: .13), shape: BoxShape.circle), child: Icon(Icons.arrow_forward_rounded, size: 17, color: color)),
+          if (showArrow) Container(width: 34, height: 34, decoration: BoxDecoration(color: color.withValues(alpha: .13), shape: BoxShape.circle), child: Icon(Icons.arrow_forward_rounded, size: 17, color: color == AppColors.primary ? AppColors.primaryDark : color)),
         ]),
       ),
     ),

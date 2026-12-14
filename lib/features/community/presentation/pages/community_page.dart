@@ -10,6 +10,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/community_service.dart';
 import '../../../profile/presentation/pages/public_profile_page.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class CommunityPage extends StatefulWidget {
   const CommunityPage({super.key});
@@ -237,7 +238,7 @@ class _CommunityPageState extends State<CommunityPage> {
     final auth = context.watch<AuthProvider>();
     if (!auth.isAuthenticated) {
       return Scaffold(
-        backgroundColor: const Color(0xFF2D2D2D),
+        backgroundColor: AppColors.background,
         appBar: AppBar(
           title: Text(context.l10n.text('share'),
               style: const TextStyle(fontWeight: FontWeight.w900)),
@@ -252,7 +253,7 @@ class _CommunityPageState extends State<CommunityPage> {
       );
     }
     return Scaffold(
-      backgroundColor: const Color(0xFF2D2D2D),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(context.l10n.text('share'), style: TextStyle(fontWeight: FontWeight.w900)),
         backgroundColor: Colors.transparent,
@@ -429,7 +430,7 @@ class _PostCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       post.locationName!,
-                      style: TextStyle(color: Colors.grey.shade700),
+                      style: TextStyle(color: Colors.black87),
                     ),
                   ),
                 ],
@@ -594,7 +595,7 @@ class _EmptyState extends StatelessWidget {
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               Text(subtitle, textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade700, height: 1.4)),
+                  style: TextStyle(color: Colors.black87, height: 1.4)),
               const SizedBox(height: 18),
               action,
             ],

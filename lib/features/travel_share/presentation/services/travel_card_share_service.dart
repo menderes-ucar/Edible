@@ -95,7 +95,7 @@ class TravelCardShareService {
         ..shader = ui.Gradient.linear(
           ui.Offset.zero,
           const ui.Offset(canvasWidth, canvasHeight),
-          const [AppColors.darkNavy, AppColors.primary],
+          const [AppColors.darkNavy, AppColors.darkCharcoal],
         ),
     );
 

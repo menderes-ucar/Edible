@@ -307,7 +307,7 @@ class _HomeHeader extends StatelessWidget {
       height: 136,
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
-        color: AppColors.orangeSoft,
+        color: AppColors.primary,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
@@ -341,7 +341,7 @@ class _HomeHeader extends StatelessWidget {
                     ),
                     child: const Text(
                       'EDIBLE',
-                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2.4),
+                      style: TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 2.4),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -357,7 +357,7 @@ class _HomeHeader extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     context.l10n.text('discover'),
-                    style: TextStyle(color: AppColors.primaryDark.withValues(alpha: .72), fontSize: 10, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.primaryDark.withValues(alpha: .85), fontSize: 10, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -397,7 +397,7 @@ class _SearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceMint,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: .55)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.darkNavy.withValues(alpha: .13),
@@ -416,7 +416,7 @@ class _SearchBar extends StatelessWidget {
             child: IconButton(
               onPressed: onFilter,
               style: IconButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryDark,
                 foregroundColor: Colors.white,
               ),
               icon: const Icon(Icons.tune_rounded, size: 19),

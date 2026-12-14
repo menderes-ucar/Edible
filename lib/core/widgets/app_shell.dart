@@ -42,12 +42,12 @@ class AppShell extends StatelessWidget {
                     (states) {
                   if (states.contains(WidgetState.selected)) {
                     return const IconThemeData(
-                      color: AppColors.primaryDark,
+                      color: Colors.white,
                     );
                   }
 
                   return const IconThemeData(
-                    color: AppColors.textBrightBlack,
+                    color: AppColors.textPrimary,
                   );
                 },
               ),
@@ -55,14 +55,14 @@ class AppShell extends StatelessWidget {
                     (states) {
                   if (states.contains(WidgetState.selected)) {
                     return const TextStyle(
-                      color: AppColors.primaryDark,
+                      color: AppColors.textPrimary,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     );
                   }
 
                   return const TextStyle(
-                    color: AppColors.textBrightBlack,
+                    color: AppColors.textPrimary,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   );
@@ -73,9 +73,9 @@ class AppShell extends StatelessWidget {
               height: 70,
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               elevation: 0,
-              backgroundColor: AppColors.surfaceMint.withValues(alpha: 0.97),
+              backgroundColor: AppColors.primary, // neon turkuaz
               indicatorShape: const StadiumBorder(),
-              indicatorColor: AppColors.primary,
+              indicatorColor: AppColors.primaryDark, // parlak siyah
               selectedIndex: _selectedIndex,
               onDestinationSelected: (index) {
                 switch (index) {

@@ -13,10 +13,10 @@ class NotificationsPage extends StatelessWidget {
     final service = NotificationService.instance;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2D2D2D),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2D2D2D),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.background,
+        foregroundColor: Colors.black,
         title: Text(
           context.l10n.text('notifications'),
           style: const TextStyle(fontWeight: FontWeight.w900),
@@ -26,7 +26,7 @@ class NotificationsPage extends StatelessWidget {
             onPressed: () async => service.markAllRead(),
             child: Text(
               context.l10n.text('markAllRead'),
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -89,12 +89,12 @@ class NotificationsPage extends StatelessWidget {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: .12),
+                            color: AppColors.primary,
                             borderRadius: BorderRadius.circular(15),
                           ),
                           child: const Icon(
                             Icons.explore_rounded,
-                            color: AppColors.primary,
+                            color: Colors.black,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -147,12 +147,12 @@ class _EmptyState extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SizedBox(height: 160),
-          Icon(icon, size: 60, color: Colors.white54),
+          Icon(icon, size: 60, color: Colors.black54),
           const SizedBox(height: 16),
           Center(
             child: Text(
               text,
-              style: const TextStyle(color: Colors.white70, fontSize: 16),
+              style: const TextStyle(color: Colors.black87, fontSize: 16),
             ),
           ),
         ],

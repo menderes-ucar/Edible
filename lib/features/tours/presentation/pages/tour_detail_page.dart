@@ -144,15 +144,15 @@ class _TourDetailPageState extends State<TourDetailPage> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(
-        backgroundColor: Color(0xFF2D2D2D),
-        body: Center(child: CircularProgressIndicator(color: AppColors.orangeSoft)),
+        backgroundColor: AppColors.background,
+        body: Center(child: CircularProgressIndicator(color: AppColors.primaryDark)),
       );
     }
     final package = _package;
     if (package == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF2D2D2D),
-        appBar: AppBar(backgroundColor: const Color(0xFF2D2D2D), foregroundColor: Colors.white),
+        backgroundColor: AppColors.background,
+        appBar: AppBar(backgroundColor: AppColors.background, foregroundColor: Colors.black),
         body: _ErrorState(message: _error ?? context.l10n.text('noResults'), onRetry: _load),
       );
     }
@@ -168,10 +168,10 @@ class _TourDetailPageState extends State<TourDetailPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2D2D2D),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2D2D2D),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.background,
+        foregroundColor: Colors.black,
         title: Text(localizedPackage.cityName, style: const TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           IconButton(
@@ -218,17 +218,17 @@ class _TourDetailPageState extends State<TourDetailPage> {
                       icon: const Icon(Icons.star_outline_rounded),
                       label: Text(context.l10n.text('rate')),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white30),
+                        foregroundColor: Colors.black,
+                        side: const BorderSide(color: Colors.black, width: 1.4),
                       ),
                     ),
                   ),
                 ]),
                 const SizedBox(height: 28),
                 Row(children: [
-                  const Icon(Icons.route_rounded, color: AppColors.orangeSoft, size: 22),
+                  const Icon(Icons.route_rounded, color: AppColors.primaryDark, size: 22),
                   const SizedBox(width: 8),
-                  Text(context.l10n.text('dayByDayItinerary'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+                  Text(context.l10n.text('dayByDayItinerary'), style: const TextStyle(color: Colors.black, fontSize: 20, fontWeight: FontWeight.w900)),
                 ]),
                 const SizedBox(height: 14),
                 for (final entry in byDay.entries) ...[
@@ -268,7 +268,7 @@ class _MetaChip extends StatelessWidget {
   const _MetaChip({required this.icon, required this.label});
   final IconData icon; final String label;
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8), decoration: BoxDecoration(color: const Color(0xFF3A3A3A), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white12)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: AppColors.orangeSoft), const SizedBox(width: 6), Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))]));
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8), decoration: BoxDecoration(color: AppColors.primaryDark, borderRadius: BorderRadius.circular(999)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16, color: AppColors.primary), const SizedBox(width: 6), Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))]));
 }
 
 class _ProgressCard extends StatelessWidget {
@@ -277,10 +277,10 @@ class _ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = package.stops.isEmpty ? 0.0 : (state.completedStopIds.length / package.stops.length).clamp(0.0, 1.0);
-    return Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFF383838), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white10)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [const Icon(Icons.flag_rounded, color: AppColors.orangeSoft, size: 19), const SizedBox(width: 7), Expanded(child: Text(context.l10n.text('travelDays'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))), Text('${state.completedStopIds.length}/${package.stops.length}', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w800))]),
+    return Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: AppColors.primaryDark, borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [const Icon(Icons.flag_rounded, color: AppColors.primary, size: 19), const SizedBox(width: 7), Expanded(child: Text(context.l10n.text('travelDays'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))), Text('${state.completedStopIds.length}/${package.stops.length}', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w800))]),
       const SizedBox(height: 10),
-      ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: Colors.white12, valueColor: const AlwaysStoppedAnimation(AppColors.orangeSoft))),
+      ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(AppColors.primary))),
     ]));
   }
 }
@@ -290,10 +290,10 @@ class _DayHeader extends StatelessWidget {
   final int day; final int count;
   @override
   Widget build(BuildContext context) => Row(children: [
-    Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.orangeSoft, borderRadius: BorderRadius.circular(13)), child: Text('$day', style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w900))),
+    Container(width: 38, height: 38, alignment: Alignment.center, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(13)), child: Text('$day', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900))),
     const SizedBox(width: 10),
-    Text(context.l10n.text('tourDay').replaceAll('{day}', '$day'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-    const Spacer(), Text('$count', style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.w800)),
+    Text(context.l10n.text('tourDay').replaceAll('{day}', '$day'), style: const TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w900)),
+    const Spacer(), Text('$count', style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w800)),
   ]);
 }
 
@@ -316,7 +316,7 @@ class _ErrorState extends StatelessWidget {
   const _ErrorState({required this.message, required this.onRetry});
   final String message; final VoidCallback onRetry;
   @override
-  Widget build(BuildContext context) => Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.map_outlined, color: AppColors.orangeSoft, size: 48), const SizedBox(height: 12), Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)), const SizedBox(height: 16), OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(context.l10n.text('retry')), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white30)))])));
+  Widget build(BuildContext context) => Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.map_outlined, color: AppColors.primaryDark, size: 48), const SizedBox(height: 12), Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black87)), const SizedBox(height: 16), OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(context.l10n.text('retry')), style: OutlinedButton.styleFrom(foregroundColor: Colors.black, side: const BorderSide(color: Colors.black, width: 1.4)))])));
 }
 
 Future<int?> _ratingDialog(BuildContext context, String title) => showDialog<int>(

@@ -265,7 +265,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
                     style: Theme.of(context)
                         .textTheme
                         .headlineMedium
-                        ?.copyWith(color: Colors.white, fontWeight: FontWeight.w900),
+                        ?.copyWith(color: Colors.black, fontWeight: FontWeight.w900),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -552,7 +552,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
                         ? _resolvedDescription!
                         : content.description,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.white,
+                          color: Colors.black,
                           height: 1.55,
                         ),
                   ),
@@ -562,7 +562,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
                     Text(
                       '${_descriptionSource!} • ${context.l10n.text('descriptionSource')}: ${_descriptionSourceUrl!}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white70,
+                            color: Colors.black87,
                           ),
                     ),
                   ],
@@ -599,7 +599,7 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                      style: TextButton.styleFrom(foregroundColor: Colors.black87),
                       onPressed: () => showReportIssueSheet(
                         context,
                         contentId: content.id,
@@ -1058,7 +1058,7 @@ class _SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
+                  color: Colors.black,
                   fontWeight: FontWeight.w900,
                 ),
           ),

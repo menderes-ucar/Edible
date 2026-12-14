@@ -128,7 +128,7 @@ class _CityMapPageState extends State<CityMapPage> {
         Positioned(
           right: 16, bottom: 20,
           child: FloatingActionButton.extended(
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.primaryDark,
             foregroundColor: Colors.white,
             onPressed: () => _controller?.animateCamera(CameraUpdate.newLatLngZoom(center, 12.5)),
             icon: const Icon(Icons.center_focus_strong_rounded),

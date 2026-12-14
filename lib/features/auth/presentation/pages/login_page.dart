@@ -138,7 +138,7 @@ class _LoginPageState extends State<LoginPage> {
     final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2D2D2D),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
@@ -159,9 +159,9 @@ class _LoginPageState extends State<LoginPage> {
               icon: const Icon(Icons.explore_outlined),
               label: Text(l10n.text('continueAsGuest')),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white24),
-                backgroundColor: const Color(0xFF2D2D2D),
+                foregroundColor: Colors.black,
+                side: const BorderSide(color: Colors.black, width: 1.4),
+                backgroundColor: Colors.white,
               ),
             ),
           ],
@@ -240,12 +240,12 @@ class _LoginPageState extends State<LoginPage> {
       avatar: Icon(
         icon,
         size: 17,
-        color: selected ? Colors.white : Colors.black,
+        color: Colors.black,
       ),
       label: Text(
         label,
         style: TextStyle(
-          color: selected ? Colors.white : Colors.black,
+          color: Colors.black,
           fontWeight: FontWeight.w900,
         ),
       ),
@@ -267,8 +267,8 @@ class _AuthForm extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: AppColors.primary.withValues(alpha: .12)),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .10), blurRadius: 30, offset: const Offset(0, 14))],
+        border: Border.all(color: AppColors.border),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 30, offset: const Offset(0, 14))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [Container(width: 38, height: 38, decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.auto_awesome_rounded, color: AppColors.primaryDark, size: 20)), const SizedBox(width: 10), Expanded(child: Text(signUp ? l10n.text('createExplorerAccount') : l10n.text('welcomeExplorer'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Colors.black)))]),
@@ -293,7 +293,7 @@ class _AuthForm extends StatelessWidget {
           Container(width: double.infinity, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: AppColors.error.withValues(alpha: .08), borderRadius: BorderRadius.circular(15)), child: Text(AppErrorPresenter.message(context, auth.errorMessage), style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700))),
         ],
         const SizedBox(height: 16),
-        SizedBox(width: double.infinity, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.primaryDark, foregroundColor: Colors.black, disabledBackgroundColor: AppColors.primaryDark.withValues(alpha: .55), disabledForegroundColor: Colors.black54, padding: const EdgeInsets.symmetric(vertical: 15)), onPressed: auth.isLoading ? null : parent._submit, child: auth.isLoading ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(l10n.text(signUp ? 'createAccount' : 'signIn'), style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900)))),
+        SizedBox(width: double.infinity, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.primaryDark, foregroundColor: Colors.white, disabledBackgroundColor: AppColors.primaryDark.withValues(alpha: .55), disabledForegroundColor: Colors.white70, padding: const EdgeInsets.symmetric(vertical: 15)), onPressed: auth.isLoading ? null : parent._submit, child: auth.isLoading ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(l10n.text(signUp ? 'createAccount' : 'signIn'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)))),
         const SizedBox(height: 4),
         Center(child: TextButton(style: TextButton.styleFrom(foregroundColor: AppColors.primaryDark), onPressed: auth.isLoading ? null : () => parent._toggleMode(auth), child: Text(l10n.text(signUp ? 'alreadyHaveAccountSignIn' : 'newToEdibleCreateAccount'), style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w900)))),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.verified_user_outlined, size: 14, color: AppColors.primaryDark), const SizedBox(width: 5), Text(l10n.text('secureAccount'), style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600))]),
@@ -313,16 +313,16 @@ class _AuthTravelHero extends StatelessWidget {
       height: 214,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.primaryDark,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: AppColors.primary),
+        border: Border.all(color: AppColors.primaryDark),
       ),
       child: Stack(children: [
         Positioned(right: -38, top: -46, child: _Bubble(size: 160, opacity: .07)),
         Positioned(left: -50, bottom: -74, child: _Bubble(size: 160, opacity: .06)),
         Positioned.fill(child: CustomPaint(painter: _TravelRoutePainter())),
         Positioned(right: 24, top: 28, child: Container(width: 58, height: 58, decoration: BoxDecoration(color: AppColors.orangeSoft, borderRadius: BorderRadius.circular(19)), child: const Icon(Icons.flight_takeoff_rounded, color: AppColors.primaryDark, size: 28))),
-        Positioned(left: 22, top: 22, child: Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(999)), child: const Text('EDIBLE · TRAVEL', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.6)))),
+        Positioned(left: 22, top: 22, child: Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(999)), child: const Text('EDIBLE · TRAVEL', style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.6)))),
         Positioned(left: 22, bottom: 22, right: 22, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(isSignUp ? l10n.text('joinEdible') : l10n.text('welcomeBackExplorer'), maxLines: 2, style: const TextStyle(color: Colors.white, fontSize: 27, height: 1.02, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
@@ -413,7 +413,7 @@ class _ModeItem extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
-              color: selected ? AppColors.primaryDark : AppColors.surface,
+              color: selected ? AppColors.primaryDark : AppColors.border,
               width: 1.5,
             ),
           ),
@@ -521,7 +521,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w900,
-                          color: isSelected ? Colors.white : AppColors.textPrimary,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -529,7 +529,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                         style: const TextStyle(fontWeight: FontWeight.w800)),
                     trailing: isSelected
                         ? const Icon(Icons.check_circle_rounded,
-                            color: AppColors.primary)
+                            color: AppColors.primaryDark)
                         : null,
                     onTap: () => Navigator.of(context).pop(country),
                   );

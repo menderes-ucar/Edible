@@ -35,8 +35,8 @@ class DietaryAlertBanner extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: const BorderSide(color: Colors.white38),
+            foregroundColor: Colors.black,
+            side: const BorderSide(color: Colors.black, width: 1.4),
           ),
           onPressed: () => context.push(AppRoutes.dietaryProfile),
           icon: const Icon(Icons.no_food_rounded, size: 18),
