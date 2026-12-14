@@ -20,7 +20,27 @@ const copy: Record<string, [string, string]> = {
   fr: ['Aujourd’hui sur Edible ✨', 'Découvre un nouvel endroit, sa culture et prépare ta prochaine escapade.'],
   es: ['Hoy en Edible ✨', 'Descubre un lugar nuevo, conoce su cultura y prepara tu próximo viaje.'],
   it: ['Oggi su Edible ✨', 'Scopri un nuovo luogo, conosci la sua cultura e prepara il tuo prossimo viaggio.'],
+  ar: ['اليوم في Edible ✨', 'اكتشف مكانًا جديدًا، وتعرّف على ثقافته، واستلهم رحلتك القادمة.'],
+  zh: ['今天在 Edible ✨', '发现一个新地方，了解它的文化，为下一次旅行找些灵感。'],
+  ru: ['Сегодня в Edible ✨', 'Откройте новое место, узнайте его культуру и найдите вдохновение для следующей поездки.'],
+  ko: ['오늘의 Edible ✨', '새로운 장소를 발견하고 그곳의 문화를 알아보며 다음 여행의 영감을 얻어 보세요.'],
+  ja: ['今日の Edible ✨', '新しい場所を見つけて、その文化を知り、次の旅のヒントを見つけましょう。'],
+  pt: ['Hoje no Edible ✨', 'Descubra um lugar novo, conheça sua cultura e inspire sua próxima viagem.'],
+  nl: ['Vandaag op Edible ✨', 'Ontdek een nieuwe plek, leer de cultuur kennen en laat je inspireren voor je volgende reis.'],
 };
+
+/// A token is only dead when FCM says so (HTTP 404 / UNREGISTERED). Temporary
+/// problems (429, 5xx, network) and payload errors must NOT switch a user's
+/// notifications off for good.
+export function shouldDisableToken(status: number, bodyText: string): boolean {
+  if (status === 404) return true;
+  try {
+    const details = JSON.parse(bodyText)?.error?.details;
+    return Array.isArray(details) && details.some((d) => d?.errorCode === 'UNREGISTERED');
+  } catch {
+    return false;
+  }
+}
 
 async function getAccessToken() {
   if (!serviceAccountRaw) return null;
@@ -90,6 +110,20 @@ Deno.serve(async (request) => {
       byUser.set(device.user_id, list);
     }
 
+    // Respect each user's notification settings (category switch + quiet hours).
+    // Fail closed: if the check cannot run, nothing is sent, so an opt-out is
+    // never ignored. (Needs migration 20261019000001_push_preferences_guard.)
+    const { data: allowedIds, error: preferenceError } = await admin.rpc('users_allowing_push', {
+      p_user_ids: Array.from(byUser.keys()),
+      p_category: 'discovery_alerts',
+      p_now: new Date().toISOString(),
+    });
+    if (preferenceError) throw preferenceError;
+    const allowedUsers = new Set<string>((allowedIds ?? []) as string[]);
+    for (const userId of Array.from(byUser.keys())) {
+      if (!allowedUsers.has(userId)) byUser.delete(userId);
+    }
+
     let sent = 0;
     for (const [userId, userDevices] of byUser) {
       const language = String(userDevices[0].language_code ?? 'en').toLowerCase();
@@ -128,7 +162,12 @@ Deno.serve(async (request) => {
         if (response.ok) {
           sent += 1;
         } else {
-          await admin.from('device_push_tokens').update({ enabled: false }).eq('id', device.id);
+          const failure = await response.text().catch(() => '');
+          if (shouldDisableToken(response.status, failure)) {
+            await admin.from('device_push_tokens').update({ enabled: false }).eq('id', device.id);
+          } else {
+            console.error('[send-daily-discovery] transient FCM error', response.status);
+          }
         }
       }
     }
@@ -138,7 +177,7 @@ Deno.serve(async (request) => {
     });
   } catch (error) {
     console.error('[send-daily-discovery]', error);
-    return new Response(JSON.stringify({ error: String(error) }), {
+    return new Response(JSON.stringify({ error: 'internal_error' }), {
       status: 500,
       headers: { ...corsHeaders, 'content-type': 'application/json' },
     });

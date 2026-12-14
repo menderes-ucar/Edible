@@ -24,6 +24,7 @@ import '../../domain/entities/explore_metadata.dart';
 import '../../domain/repositories/explore_repository.dart';
 import '../../data/services/content_description_resolver.dart';
 
+import '../../../suggestions/presentation/widgets/suggest_photo_sheet.dart';
 import '../widgets/smart_content_image.dart';
 import '../widgets/content_rating_card.dart';
 class ContentDetailPage extends StatefulWidget {
@@ -598,15 +599,34 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
                   const SizedBox(height: 24),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: Colors.black87),
-                      onPressed: () => showReportIssueSheet(
-                        context,
-                        contentId: content.id,
-                        contentTitle: content.title,
-                      ),
-                      icon: const Icon(Icons.flag_outlined, size: 18),
-                      label: Text(context.l10n.text('reportIssue')),
+                    child: Wrap(
+                      spacing: 8,
+                      children: [
+                        TextButton.icon(
+                          style: TextButton.styleFrom(foregroundColor: Colors.black),
+                          onPressed: () => showSuggestPhotoSheet(
+                            context,
+                            contentId: content.id,
+                            contentTitle: content.title,
+                          ),
+                          icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                          label: Text(
+                            Localizations.localeOf(context).languageCode == 'tr'
+                                ? 'Fotoğraf öner'
+                                : 'Suggest a photo',
+                          ),
+                        ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(foregroundColor: Colors.black87),
+                          onPressed: () => showReportIssueSheet(
+                            context,
+                            contentId: content.id,
+                            contentTitle: content.title,
+                          ),
+                          icon: const Icon(Icons.flag_outlined, size: 18),
+                          label: Text(context.l10n.text('reportIssue')),
+                        ),
+                      ],
                     ),
                   ),
                 ],

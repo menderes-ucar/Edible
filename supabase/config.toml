@@ -15,3 +15,11 @@ verify_jwt = false
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.travel-assistant]
+# JWT is validated inside the function via auth.getUser(); premium is checked server-side.
+verify_jwt = false
+
+[functions.send-smart-notifications]
+# Called by cron with the x-edible-cron-secret header; no user JWT.
+verify_jwt = false

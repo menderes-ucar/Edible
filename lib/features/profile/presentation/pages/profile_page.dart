@@ -8,9 +8,11 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/config/legal_config.dart';
 import '../../../../core/widgets/legal_links.dart';
+import '../../../admin/data/admin_service.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../settings/presentation/providers/locale_provider.dart';
+import '../../../suggestions/data/suggestions_service.dart';
 import '../../../subscription/presentation/providers/subscription_provider.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -54,6 +56,11 @@ class ProfilePage extends StatelessWidget {
                       const SizedBox(height: 12),
                       const SizedBox(height: 16),
                       _PersonalInfo(user: user),
+                    ],
+                    if (!auth.isGuest) ...[
+                      const SizedBox(height: 12),
+                      const _BanNotice(),
+                      const _AdminEntry(),
                     ],
                     const SizedBox(height: 20),
                     _SectionLabel(text: context.l10n.text('profile')),
@@ -251,6 +258,99 @@ class _ProfileHero extends StatelessWidget {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// Shows a notice when the signed-in user is currently banned.
+class _BanNotice extends StatefulWidget {
+  const _BanNotice();
+
+  @override
+  State<_BanNotice> createState() => _BanNoticeState();
+}
+
+class _BanNoticeState extends State<_BanNotice> {
+  late final Future<BanStatus?> _future = const SuggestionsService().myBanStatus();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<BanStatus?>(
+      future: _future,
+      builder: (context, snapshot) {
+        final ban = snapshot.data;
+        if (ban == null) return const SizedBox.shrink();
+        final tr = Localizations.localeOf(context).languageCode == 'tr';
+        final until = ban.expiresAt;
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.primaryDark,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr ? 'Hesabınız kısıtlandı' : 'Your account is restricted',
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${tr ? 'Sebep' : 'Reason'}: ${ban.reason}',
+                style: const TextStyle(color: Colors.white),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                until == null
+                    ? (tr ? 'Süre: kalıcı' : 'Duration: permanent')
+                    : '${tr ? 'Bitiş' : 'Until'}: ${until.day.toString().padLeft(2, '0')}.${until.month.toString().padLeft(2, '0')}.${until.year}',
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tr
+                    ? 'Bu sürede gönderi paylaşamaz, mesaj gönderemez ve öneri yapamazsınız.'
+                    : 'You cannot post, message or send suggestions during this time.',
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Admin panel shortcut; only rendered when the server says the user is an admin.
+class _AdminEntry extends StatefulWidget {
+  const _AdminEntry();
+
+  @override
+  State<_AdminEntry> createState() => _AdminEntryState();
+}
+
+class _AdminEntryState extends State<_AdminEntry> {
+  late final Future<bool> _future = const AdminService().isAdmin();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: _ActionTile(
+            icon: Icons.admin_panel_settings_rounded,
+            color: AppColors.primary,
+            title: 'Admin paneli',
+            subtitle: 'Şikayetler, ban, görseller ve öneri onayları',
+            onTap: () => context.push(AppRoutes.admin),
+          ),
+        );
+      },
     );
   }
 }

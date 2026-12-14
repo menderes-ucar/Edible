@@ -570,6 +570,37 @@ serve(async request => {
           headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '3600' },
         });
       }
+    } else {
+      // Anonymous callers: limit per hashed client IP. Fail-open if the limiter
+      // itself is unavailable (e.g. migration not yet applied) so Explore keeps working.
+      try {
+        const forwarded = request.headers.get('cf-connecting-ip')
+          ?? request.headers.get('x-real-ip')
+          ?? request.headers.get('x-forwarded-for')
+          ?? '';
+        const ip = forwarded.split(',')[0].trim() || 'unknown';
+        const digest = await crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(`edible-img:${ip}`),
+        );
+        const clientKey = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        const { data: anonAllowed, error: anonRateError } = await supabaseAdmin.rpc(
+          'consume_image_resolution_anon_rate_limit',
+          { p_client_key: clientKey, p_limit: 150 },
+        );
+        if (anonRateError) {
+          console.error('anon rate limit unavailable', anonRateError.message);
+        } else if (anonAllowed !== true) {
+          return new Response(JSON.stringify({ error: 'Rate limit exceeded. Try again later.' }), {
+            status: 429,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '3600' },
+          });
+        }
+      } catch (anonError) {
+        console.error('anon rate limit error', anonError);
+      }
     }
 
     const tasks = [

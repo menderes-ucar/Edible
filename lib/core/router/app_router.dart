@@ -16,6 +16,7 @@ import '../../features/referral/presentation/pages/referral_page.dart';
 import '../../features/suggestions/presentation/pages/suggest_place_page.dart';
 import '../../features/food/presentation/pages/dietary_profile_page.dart';
 import '../../features/food/presentation/pages/waiter_card_page.dart';
+import '../../features/admin/presentation/pages/admin_dashboard_page.dart';
 import '../../features/community/presentation/pages/community_page.dart';
 import '../../features/messaging/presentation/pages/messages_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
@@ -139,6 +140,10 @@ abstract final class AppRouter {
             packageId: Uri.decodeComponent(state.pathParameters['packageId']!),
             initialPackage: state.extra is TourPackage ? state.extra! as TourPackage : null,
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.admin,
+          builder: (_, __) => const AdminDashboardPage(),
         ),
         GoRoute(
           path: AppRoutes.login,
@@ -365,6 +370,7 @@ abstract final class AppRouter {
   }
   static bool _requiresAuthentication(String path) {
     return path == AppRoutes.messages ||
+        path == AppRoutes.admin ||
         path == AppRoutes.notifications ||
         path.startsWith('${ChatPage.route}/') ||
         path == AppRoutes.vacationPlanner ||

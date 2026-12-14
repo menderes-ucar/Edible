@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../suggestions/data/suggestions_service.dart';
 import '../../data/community_service.dart';
 import '../../../profile/presentation/pages/public_profile_page.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -691,11 +692,16 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
       );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
+      final ban = await const SuggestionsService().myBanStatus();
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.text('shareFailed').replaceAll('{error}', '$e'))),
-        );
+        final tr = Localizations.localeOf(context).languageCode == 'tr';
+        final message = ban != null
+            ? (tr
+                ? 'Hesabınız kısıtlandığı için gönderi paylaşamazsınız. Sebep: ${ban.reason}'
+                : 'Your account is restricted, so you cannot post. Reason: ${ban.reason}')
+            : context.l10n.text('shareFailed').replaceAll('{error}', '$e');
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     }
   }

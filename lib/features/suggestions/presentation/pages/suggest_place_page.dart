@@ -95,6 +95,10 @@ class _SuggestPlacePageState extends State<SuggestPlacePage> {
         _error = l10n.text('suggestDuplicate');
       case SuggestionResult.rateLimited:
         _error = l10n.text('suggestRateLimited');
+      case SuggestionResult.banned:
+        _error = Localizations.localeOf(context).languageCode == 'tr'
+            ? 'Hesabınız kısıtlandığı için öneri gönderemezsiniz.'
+            : 'Your account is restricted, so you cannot send suggestions.';
       case SuggestionResult.failed:
         _error = l10n.text('referralError');
     }

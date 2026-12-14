@@ -21,7 +21,7 @@ dependencies:
   google_maps_flutter: ^2.14.2
   geolocator: ^14.0.2
   path_provider: 2.1.5
-  purchases_flutter: 9.16.0
+  purchases_flutter: ^10.3.0
   image_picker: 1.1.2
   share_plus: 10.1.4
   url_launcher: ^6.3.1

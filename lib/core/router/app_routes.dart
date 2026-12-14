@@ -44,6 +44,7 @@ abstract final class AppRoutes {
   static const currencyConverter = '/currency';
   static const invite = '/invite';
   static const suggestPlace = '/suggest-place';
+  static const admin = '/admin';
 
   static String suggestPlaceFor({String? city}) {
     final value = city?.trim() ?? '';
