@@ -4,6 +4,7 @@ plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
     // END: FlutterFire Configuration
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
@@ -39,12 +40,12 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.mndrs.edible"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.mndrs.edible"
-        minSdk = flutter.minSdkVersion
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -61,18 +62,31 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
+    // Release signing is only configured when key.properties is complete, so a
+    // missing key file no longer breaks Gradle configuration (debug builds,
+    // CI, fresh clones). Release builds without it fall back to debug signing
+    // locally and are rejected by Google Play, which is the safe failure mode.
+    val hasReleaseSigning =
+        keystorePropertiesFile.exists() &&
+            listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+                .all { !keystoreProperties.getProperty(it).isNullOrBlank() }
+
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+        if (hasReleaseSigning) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig =
+                if (hasReleaseSigning) signingConfigs.getByName("release")
+                else signingConfigs.getByName("debug")
         }
     }
 }

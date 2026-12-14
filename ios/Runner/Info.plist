@@ -24,6 +24,14 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>GMSApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Edible, seyahat anılarına ve topluluk paylaşımlarına fotoğraf eklemen için kameranı kullanır.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Edible, seyahat anılarına ve topluluk paylaşımlarına fotoğraf eklemen için fotoğraf arşivine erişir.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Edible, harita ve konum tabanlı seyahat özelliklerini sunmak için konumunuzu kullanır.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

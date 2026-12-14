@@ -86,8 +86,8 @@ workflows:
 
           LATEST_BUILD=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" || echo "0")
 
-          if [ "$LATEST_BUILD" -lt 13 ]; then
-            BUILD_NUMBER=13
+          if [ "$LATEST_BUILD" -lt 14 ]; then
+            BUILD_NUMBER=14
           else
             BUILD_NUMBER=$((LATEST_BUILD + 1))
           fi
