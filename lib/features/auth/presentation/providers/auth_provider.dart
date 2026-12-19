@@ -85,6 +85,21 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  /// Returns true only when a session was created; a cancelled sheet returns
+  /// false without setting an error message.
+  Future<bool> signInWithGoogle() => _runSocial(_repository.signInWithGoogle);
+
+  Future<bool> signInWithApple() => _runSocial(_repository.signInWithApple);
+
+  Future<bool> _runSocial(Future<bool> Function() action) async {
+    var completed = false;
+    final ok = await _run(
+      () async => completed = await action(),
+      syncCurrentUser: true,
+    );
+    return ok && completed;
+  }
+
   Future<bool> deleteAccount() async {
     if (_disposed || _isLoading) return false;
 

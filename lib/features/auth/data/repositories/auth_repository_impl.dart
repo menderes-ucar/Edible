@@ -5,13 +5,17 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
+import '../datasources/social_auth_data_source.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
     required AuthRemoteDataSource remoteDataSource,
-  }) : _remoteDataSource = remoteDataSource;
+    SocialAuthDataSource? socialDataSource,
+  })  : _remoteDataSource = remoteDataSource,
+        _socialDataSource = socialDataSource ?? SocialAuthDataSource();
 
   final AuthRemoteDataSource _remoteDataSource;
+  final SocialAuthDataSource _socialDataSource;
 
   @override
   Stream<AppUser?> authStateChanges() {
@@ -54,6 +58,12 @@ class AuthRepositoryImpl implements AuthRepository {
       gender: gender,
     );
   }
+
+  @override
+  Future<bool> signInWithGoogle() => _socialDataSource.signInWithGoogle();
+
+  @override
+  Future<bool> signInWithApple() => _socialDataSource.signInWithApple();
 
   @override
   Future<void> signOut() => _remoteDataSource.signOut();

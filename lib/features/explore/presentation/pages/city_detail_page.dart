@@ -415,11 +415,12 @@ class _CityDetailPageState extends State<CityDetailPage> {
               physics: const NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               itemCount: visible.length,
+              clipBehavior: Clip.none,
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 320,
                 mainAxisExtent: 278,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 22,
               ),
               itemBuilder: (context, index) {
                 final item = visible[index];

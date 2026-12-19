@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/config/social_auth_config.dart';
 import '../../../../core/error/app_error_presenter.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/router/app_routes.dart';
@@ -44,6 +45,14 @@ class _LoginPageState extends State<LoginPage> {
     _emailFocusNode.dispose();
     _passwordFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _socialSignIn(Future<bool> Function() action) async {
+    final auth = context.read<AuthProvider>();
+    if (auth.isLoading) return;
+    final ok = await action();
+    if (!mounted) return;
+    if (ok && auth.isAuthenticated) context.go(widget.returnLocation);
   }
 
   Future<void> _submit() async {
@@ -294,6 +303,10 @@ class _AuthForm extends StatelessWidget {
         ],
         const SizedBox(height: 16),
         SizedBox(width: double.infinity, child: FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.primaryDark, foregroundColor: Colors.white, disabledBackgroundColor: AppColors.primaryDark.withValues(alpha: .55), disabledForegroundColor: Colors.white70, padding: const EdgeInsets.symmetric(vertical: 15)), onPressed: auth.isLoading ? null : parent._submit, child: auth.isLoading ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(l10n.text(signUp ? 'createAccount' : 'signIn'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)))),
+        if (SocialAuthConfig.googleAvailable || SocialAuthConfig.appleAvailable) ...[
+          const SizedBox(height: 16),
+          _SocialAuthSection(auth: auth, l10n: l10n, parent: parent),
+        ],
         const SizedBox(height: 4),
         Center(child: TextButton(style: TextButton.styleFrom(foregroundColor: AppColors.primaryDark), onPressed: auth.isLoading ? null : () => parent._toggleMode(auth), child: Text(l10n.text(signUp ? 'alreadyHaveAccountSignIn' : 'newToEdibleCreateAccount'), style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w900)))),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.verified_user_outlined, size: 14, color: AppColors.primaryDark), const SizedBox(width: 5), Text(l10n.text('secureAccount'), style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w600))]),
@@ -540,5 +553,62 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
         ),
       ),
     );
+  }
+}
+
+
+class _SocialAuthSection extends StatelessWidget {
+  const _SocialAuthSection({required this.auth, required this.l10n, required this.parent});
+  final AuthProvider auth;
+  final AppLocalizations l10n;
+  final _LoginPageState parent;
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = auth.isLoading;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        const Expanded(child: Divider(color: AppColors.divider)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Text(l10n.text('orContinueWith'), style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w700)),
+        ),
+        const Expanded(child: Divider(color: AppColors.divider)),
+      ]),
+      const SizedBox(height: 12),
+      if (SocialAuthConfig.googleAvailable)
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            side: const BorderSide(color: AppColors.border, width: 1.4),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          onPressed: busy ? null : () => parent._socialSignIn(auth.signInWithGoogle),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF4285F4))),
+            const SizedBox(width: 10),
+            Flexible(child: Text(l10n.text('continueWithGoogle'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900))),
+          ]),
+        ),
+      if (SocialAuthConfig.googleAvailable && SocialAuthConfig.appleAvailable) const SizedBox(height: 10),
+      if (SocialAuthConfig.appleAvailable)
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: Colors.black.withValues(alpha: .55),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          onPressed: busy ? null : () => parent._socialSignIn(auth.signInWithApple),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.apple, size: 22, color: Colors.white),
+            const SizedBox(width: 8),
+            Flexible(child: Text(l10n.text('continueWithApple'), overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))),
+          ]),
+        ),
+    ]);
   }
 }

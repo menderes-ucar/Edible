@@ -26,15 +26,28 @@ class ExploreContentCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(26),
         child: Ink(
+          // Raised "slab" look: a hard warm-gray lip under the card (3D edge),
+          // a wide soft drop shadow and a tight contact shadow.
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: AppColors.primary.withValues(alpha: .22)),
-            boxShadow: [
+            border: Border.all(color: const Color(0xFFE2DDCC), width: 1.2),
+            boxShadow: const [
               BoxShadow(
-                color: AppColors.darkNavy.withValues(alpha: .11),
-                blurRadius: 20,
-                offset: const Offset(0, 9),
+                color: Color(0xFFCFC9B7),
+                offset: Offset(0, 5),
+                blurRadius: 0,
+              ),
+              BoxShadow(
+                color: Color(0x2E000000),
+                offset: Offset(0, 14),
+                blurRadius: 26,
+                spreadRadius: -6,
+              ),
+              BoxShadow(
+                color: Color(0x14000000),
+                offset: Offset(0, 2),
+                blurRadius: 6,
               ),
             ],
           ),
@@ -72,14 +85,17 @@ class ExploreContentCard extends StatelessWidget {
                         bottom: 12,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.orange,
+                            color: AppColors.primary,
                             borderRadius: BorderRadius.circular(999),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x55000000), offset: Offset(0, 2), blurRadius: 6),
+                            ],
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             child: Text(
                               content.category.value,
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
+                              style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w900),
                             ),
                           ),
                         ),

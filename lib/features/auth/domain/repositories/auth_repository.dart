@@ -19,6 +19,10 @@ abstract interface class AuthRepository {
     required String gender,
   });
 
+  /// Native Google / Apple sign-in. Return false when the user cancelled.
+  Future<bool> signInWithGoogle();
+  Future<bool> signInWithApple();
+
   Future<void> signOut();
   Future<void> deleteAccount();
 }

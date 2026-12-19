@@ -227,9 +227,10 @@ class _HomeView extends StatelessWidget {
               if (popular.isNotEmpty)
                 SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 300,
+                    height: 322,
                     child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      clipBehavior: Clip.none,
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 26),
                       scrollDirection: Axis.horizontal,
                       itemCount: popular.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
@@ -303,8 +304,12 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hero = context.l10n.text('homeHero');
+    // Long translations (de, ru, nl, fr...) get a slightly smaller size and
+    // may wrap to several lines; the header grows instead of clipping the text.
+    final heroSize = hero.length > 62 ? 17.5 : (hero.length > 46 ? 19.0 : 21.0);
     return Container(
-      height: 136,
+      constraints: const BoxConstraints(minHeight: 136),
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         color: AppColors.primary,
@@ -329,7 +334,7 @@ class _HomeHeader extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 82, 6),
+              padding: const EdgeInsets.fromLTRB(20, 8, 82, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -346,12 +351,13 @@ class _HomeHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    context.l10n.text('homeHero'),
+                    hero,
+                    softWrap: true,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: AppColors.primaryDark,
                       fontWeight: FontWeight.w900,
-                      height: .98,
-                      fontSize: 21,
+                      height: 1.18,
+                      fontSize: heroSize,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -686,9 +692,10 @@ class _FavoritesSection extends StatelessWidget {
           subtitle: context.l10n.text('homeFavoritesSubtitle'),
         ),
         SizedBox(
-          height: 286,
+          height: 318,
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            clipBehavior: Clip.none,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
             scrollDirection: Axis.horizontal,
             itemCount: items.take(8).length,
             separatorBuilder: (_, __) => const SizedBox(width: 10),
