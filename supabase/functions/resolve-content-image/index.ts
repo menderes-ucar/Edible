@@ -561,7 +561,7 @@ serve(async request => {
     if (authenticatedUserId) {
       const { data: allowed, error: rateError } = await supabaseAdmin.rpc(
         'consume_image_resolution_rate_limit',
-        { p_user_id: authenticatedUserId, p_limit: 30 },
+        { p_user_id: authenticatedUserId, p_limit: 1000 },
       );
       if (rateError) throw rateError;
       if (allowed !== true) {
@@ -588,7 +588,7 @@ serve(async request => {
           .join('');
         const { data: anonAllowed, error: anonRateError } = await supabaseAdmin.rpc(
           'consume_image_resolution_anon_rate_limit',
-          { p_client_key: clientKey, p_limit: 150 },
+          { p_client_key: clientKey, p_limit: 3000 },
         );
         if (anonRateError) {
           console.error('anon rate limit unavailable', anonRateError.message);

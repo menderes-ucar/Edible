@@ -69,3 +69,6 @@ supabase/.temp/
 android/android/
 ios/ios/
 
+
+prewarm_missing.txt
+prewarm_unsent_*.json

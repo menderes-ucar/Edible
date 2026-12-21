@@ -38,6 +38,8 @@ class _SmartContentImageState extends State<SmartContentImage>
   ResolvedContentImage? _resolved;
   bool _loading = true;
   bool _failed = false;
+  int _attempt = 0;
+  int _generation = 0;
 
   @override
   bool get wantKeepAlive => true;
@@ -59,11 +61,14 @@ class _SmartContentImageState extends State<SmartContentImage>
       _resolved = null;
       _failed = false;
       _loading = true;
+      _attempt = 0;
+      _generation++;
       _resolveOnce();
     }
   }
 
   Future<void> _resolveOnce() async {
+    final generation = _generation;
     final result = await ContentImageResolver.instance.resolve(
       title: widget.title,
       locale: widget.locale,
@@ -71,7 +76,25 @@ class _SmartContentImageState extends State<SmartContentImage>
       country: widget.country,
       preferredUrl: widget.preferredUrl,
     );
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
+    final definitiveMiss = result == null &&
+        ContentImageResolver.instance.isKnownMiss(
+          title: widget.title,
+          city: widget.city,
+          country: widget.country,
+        );
+    if (result == null && !definitiveMiss && _attempt < 3) {
+      // Transient failures (rate limit, timeout, offline) are retried with a
+      // growing delay. A definitive "no image" answer is memoized by the
+      // resolver, so these retries cost nothing in that case.
+      const delays = [4, 10, 25];
+      final wait = Duration(seconds: delays[_attempt]);
+      _attempt++;
+      Future.delayed(wait, () {
+        if (mounted && generation == _generation) _resolveOnce();
+      });
+      return;
+    }
     setState(() {
       _resolved = result;
       _loading = false;
@@ -79,17 +102,58 @@ class _SmartContentImageState extends State<SmartContentImage>
     });
   }
 
+  IconData _categoryIcon() {
+    switch (widget.category) {
+      case 'food':
+        return Icons.restaurant_rounded;
+      case 'drink':
+        return Icons.local_cafe_rounded;
+      case 'snack':
+        return Icons.bakery_dining_rounded;
+      case 'fruit':
+        return Icons.eco_rounded;
+      case 'culture':
+        return Icons.theater_comedy_rounded;
+      default:
+        return Icons.place_rounded;
+    }
+  }
+
   Widget _placeholder(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    if (_loading) {
+      return const ColoredBox(
+        color: Color(0xFFF1EEE4),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black54),
+          ),
+        ),
+      );
+    }
+    // No photo available: a designed card instead of a broken-image icon.
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF4F1E8), Color(0xFFE2DDCC)],
+        ),
+      ),
       child: Center(
-        child: _loading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.image_not_supported_outlined, size: 30),
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: const Color(0xFF00E5CC),
+            shape: BoxShape.circle,
+            boxShadow: const [
+              BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, 6)),
+            ],
+          ),
+          child: Icon(_categoryIcon(), size: 32, color: Colors.black),
+        ),
       ),
     );
   }

@@ -55,7 +55,7 @@ class ContentImageResolver {
   static final instance = ContentImageResolver._();
 
   static const _cacheFileName = 'edible_remote_image_cache_v2.json';
-  static const _maxConcurrentSearches = 4;
+  static const _maxConcurrentSearches = 8;
 
   final Map<String, Future<ResolvedContentImage?>> _inFlight = {};
   final Map<String, ResolvedContentImage?> _memoryCache = {};
@@ -124,6 +124,53 @@ class ContentImageResolver {
     return cached;
   }
 
+  /// True when a search finished and definitively found no image (as opposed
+  /// to a transient failure that should be retried).
+  bool isKnownMiss({required String title, String? city, String? country}) {
+    final key = _key(title: title, city: city, country: country);
+    return _memoryCache.containsKey(key) && _memoryCache[key] == null;
+  }
+
+  Future<void>? _prefetch;
+
+  /// Loads every already-resolved image from `image_resolutions` in a few
+  /// paged requests, so cards do not each call the Edge Function.
+  Future<void> prefetchAll() => _prefetch ??= _doPrefetch();
+
+  Future<void> _doPrefetch() async {
+    final client = SupabaseService.client;
+    if (client == null) return;
+    const pageSize = 1000;
+    var from = 0;
+    try {
+      while (from < 30000) {
+        final rows = await client
+            .from('image_resolutions')
+            .select('cache_key,image_url,provider,source_url,attribution,score')
+            .order('cache_key')
+            .range(from, from + pageSize - 1)
+            .timeout(const Duration(seconds: 15));
+        for (final row in rows) {
+          final key = row['cache_key']?.toString() ?? '';
+          if (key.isEmpty || _memoryCache.containsKey(key)) continue;
+          final image = ResolvedContentImage.fromJson({
+            'imageUrl': row['image_url'],
+            'provider': row['provider'],
+            'sourceUrl': row['source_url'],
+            'attribution': row['attribution'],
+            'score': row['score'],
+          });
+          if (image != null) _memoryCache[key] = image;
+        }
+        if (rows.length < pageSize) break;
+        from += pageSize;
+      }
+    } catch (error) {
+      debugPrint('[IMAGE_PREFETCH] failed: $error');
+      _prefetch = null; // allow a later retry
+    }
+  }
+
   Future<T> _limited<T>(Future<T> Function() task) {
     final completer = Completer<T>();
     _queue.add(() async {
@@ -139,7 +186,8 @@ class ContentImageResolver {
 
   void _drainQueue() {
     while (_running < _maxConcurrentSearches && _queue.isNotEmpty) {
-      final task = _queue.removeAt(0);
+      // LIFO: the most recently requested image is the one on screen now.
+      final task = _queue.removeLast();
       _running++;
       task().whenComplete(() {
         _running--;
@@ -177,6 +225,10 @@ class ContentImageResolver {
       return manualResult;
     }
 
+    try {
+      await prefetchAll().timeout(const Duration(seconds: 8));
+    } catch (_) {}
+
     final cached = await _readCached(key);
     if (cached != null) return cached;
 
@@ -187,12 +239,21 @@ class ContentImageResolver {
       // A catalog URL is only used if it is not one of the known generic
       // placeholder families. Search is still preferred because the resolver
       // verifies the title/city/country against multiple image sources.
-      final remote = await _resolveFromSearch(
-        title: title,
-        locale: locale,
-        city: city,
-        country: country,
-      );
+      ResolvedContentImage? remote;
+      var transientFailure = false;
+      try {
+        remote = await _resolveFromSearch(
+          title: title,
+          locale: locale,
+          city: city,
+          country: country,
+        );
+      } catch (error) {
+        // 429 / timeout / offline: do NOT remember "no image", so a retry
+        // can really hit the network again.
+        transientFailure = true;
+        debugPrint('[IMAGE_RESOLVER] transient failure: $error');
+      }
 
       if (remote != null) {
         _memoryCache[key] = remote;
@@ -215,7 +276,7 @@ class ContentImageResolver {
         return fallback;
       }
 
-      _memoryCache[key] = null;
+      if (!transientFailure) _memoryCache[key] = null;
       return null;
     });
 
@@ -289,10 +350,10 @@ class ContentImageResolver {
       return candidate;
     } on FunctionException catch (error) {
       debugPrint('[IMAGE_RESOLVER] FunctionException: $error');
-      return null;
+      rethrow;
     } catch (error) {
       debugPrint('[IMAGE_RESOLVER] Error: $error');
-      return null;
+      rethrow;
     }
   }
 
