@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -56,6 +57,15 @@ class SocialAuthDataSource {
 
   Future<bool> signInWithApple() async {
     final client = _requireClient();
+
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      await client.auth.signInWithOAuth(
+        OAuthProvider.apple,
+        redirectTo: SocialAuthConfig.oauthRedirect,
+        authScreenLaunchMode: LaunchMode.externalApplication,
+      );
+      return false; // the session arrives through the deep link
+    }
 
     final rawNonce = _randomNonce();
     final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();

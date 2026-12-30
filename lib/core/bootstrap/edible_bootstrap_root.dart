@@ -4,6 +4,11 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../features/onboarding/onboarding_page.dart';
+import '../../features/onboarding/onboarding_storage.dart';
+import '../../features/settings/data/locale_storage.dart';
+import '../localization/app_language.dart';
+import '../localization/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'app_bootstrap.dart';
 
@@ -23,11 +28,30 @@ class _EdibleBootstrapRootState extends State<EdibleBootstrapRoot> {
   AppBootstrapResult? _result;
   bool _isRunning = false;
   int _generation = 0;
+  bool? _introSeen;
+  String _language = 'en';
 
   @override
   void initState() {
     super.initState();
+    unawaited(_loadIntro());
     unawaited(_run());
+  }
+
+  Future<void> _loadIntro() async {
+    final seen = await const OnboardingStorage().isSeen();
+    final stored = seen ? null : await const LocaleStorage().readLanguageCode();
+    final code = stored ?? PlatformDispatcher.instance.locale.languageCode;
+    if (!mounted) return;
+    setState(() {
+      _introSeen = seen;
+      _language = AppLanguage.fromCode(code)?.code ?? 'en';
+    });
+  }
+
+  void _finishIntro() {
+    unawaited(const OnboardingStorage().markSeen());
+    setState(() => _introSeen = true);
   }
 
   Future<void> _run() async {
@@ -48,7 +72,18 @@ class _EdibleBootstrapRootState extends State<EdibleBootstrapRoot> {
 
   @override
   Widget build(BuildContext context) {
-    if (_result?.isReady == true) {
+    if (_introSeen == false) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: Locale(_language),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: OnboardingPage(languageCode: _language, onDone: _finishIntro),
+      );
+    }
+
+    if (_introSeen == true && _result?.isReady == true) {
       return const EdibleApp();
     }
 

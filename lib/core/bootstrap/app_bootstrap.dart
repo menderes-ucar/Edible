@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../config/app_config.dart';
 import '../services/supabase_service.dart';
 import '../../features/notifications/data/notification_service.dart';
@@ -59,7 +61,7 @@ class AppBootstrap {
 
     // Notification infrastructure is deliberately non-blocking: a missing
     // native Firebase configuration must never prevent Edible from opening.
-    await NotificationService.instance.start();
+    unawaited(NotificationService.instance.start());
 
     return const AppBootstrapResult.ready();
   }

@@ -54,6 +54,7 @@ function queries(body: Body): string[] {
     [title, city].filter(Boolean).join(' '),
     [title, country].filter(Boolean).join(' '),
     title,
+    coreTitle(body),
   ];
   return [...new Set(values.filter(Boolean))];
 }
@@ -62,13 +63,22 @@ function excluded(body: Body, provider: string): boolean {
   return (body.excludeProviders ?? []).some(p => p.trim().toLowerCase() === provider);
 }
 
+// The name without its city/country words ("Kavala almond" -> "almond").
+function coreTitle(body: Body): string {
+  const place = new Set(normalize(`${clean(body.city)} ${clean(body.country)}`).split(' '));
+  const words = normalize(clean(body.title)).split(' ').filter(w => !place.has(w));
+  return words.join(' ') || clean(body.title);
+}
+
 function scoreCandidate(body: Body, text: string, bonus = 0): number {
   const title = clean(body.title);
   const city = clean(body.city);
   const country = clean(body.country);
-  const titleScore = similarity(title, text);
+  const titleScore = Math.max(similarity(title, text), similarity(coreTitle(body), text));
   const cityScore = city ? similarity(city, text) : 0;
   const countryScore = country ? similarity(country, text) : 0;
+  // City/country alone must never qualify: that repeated one city photo everywhere.
+  if (titleScore < 0.5) return 0;
   return Math.min(1.8, titleScore * 0.68 + cityScore * 0.22 + countryScore * 0.10 + bonus);
 }
 
@@ -125,7 +135,7 @@ async function wikimedia(body: Body): Promise<Candidate | null> {
       url.searchParams.set('gsrlimit', '20');
       url.searchParams.set('prop', 'imageinfo');
       url.searchParams.set('iiprop', 'url|extmetadata|mime|size');
-      url.searchParams.set('iiurlwidth', '1200');
+      url.searchParams.set('iiurlwidth', '960');
       url.searchParams.set('format', 'json');
       url.searchParams.set('origin', '*');
       const res = await fetch(url, { headers: { 'User-Agent': 'Edible/1.0' } });
@@ -194,7 +204,7 @@ async function wikipedia(body: Body): Promise<Candidate | null> {
 
       const pageUrl = new URL(`https://${lang}.wikipedia.org/w/api.php`);
       for (const [k,v] of Object.entries({
-        action:'query', titles:clean(chosen.title), prop:'pageimages', piprop:'name|thumbnail', pithumbsize:'1200', format:'json', origin:'*'
+        action:'query', titles:clean(chosen.title), prop:'pageimages', piprop:'name|thumbnail', pithumbsize:'960', format:'json', origin:'*'
       })) pageUrl.searchParams.set(k,v);
       const pageRes = await fetch(pageUrl);
       if (!pageRes.ok) return;
@@ -233,7 +243,7 @@ async function wikipediaDirect(body: Body): Promise<Candidate | null> {
       url.searchParams.set('prop', 'pageimages|info');
       url.searchParams.set('inprop', 'url');
       url.searchParams.set('piprop', 'name|thumbnail');
-      url.searchParams.set('pithumbsize', '1400');
+      url.searchParams.set('pithumbsize', '960');
       url.searchParams.set('format', 'json');
       url.searchParams.set('origin', '*');
       const res = await fetch(url, { headers: { 'User-Agent': 'Edible/1.0' } });
@@ -527,6 +537,16 @@ async function writeCached(body: Body, candidate: Candidate): Promise<void> {
   } catch (_) {}
 }
 
+async function isTaken(body: Body, url: string): Promise<boolean> {
+  const { data } = await supabaseAdmin.from('image_resolutions')
+    .select('title').eq('image_url', url).limit(20);
+  const mine = normalize(coreTitle(body));
+  return (data ?? []).some(r => !normalize(r.title ?? '').includes(mine));
+}
+
+const within = (p: Promise<Candidate | null>, ms = 6000) =>
+  Promise.race([p, new Promise<null>(r => setTimeout(() => r(null), ms))]);
+
 serve(async request => {
   if (request.method === 'OPTIONS') return new Response('ok',{headers:corsHeaders});
   try {
@@ -603,6 +623,17 @@ serve(async request => {
       }
     }
 
+    // Fast, exact path: the Wikipedia article about this very item.
+    for (const exact of [wikipediaDirect, wikipedia]) {
+      const hit = await within(exact(body), 4000);
+      if (hit && !(await isTaken(body, hit.imageUrl))) {
+        await writeCached(body, hit);
+        return new Response(JSON.stringify(hit), {
+          status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     const tasks = [
       ['wikimedia', wikimedia(body)],
       ['openverse', openverse(body)],
@@ -615,7 +646,7 @@ serve(async request => {
       ['europeana', europeana(body)],
     ] as const;
 
-    const settled = await Promise.allSettled(tasks.map(([, promise]) => promise));
+    const settled = await Promise.allSettled(tasks.map(([, promise]) => within(promise)));
     const candidates: Candidate[] = [];
     for (const result of settled) {
       if (result.status === 'fulfilled' && result.value) candidates.push(result.value);
@@ -638,7 +669,10 @@ serve(async request => {
       (b.score + (sourceWeight[b.provider] ?? 0)) -
       (a.score + (sourceWeight[a.provider] ?? 0))
     );
-    const best = candidates[0] ?? null;
+    let best: Candidate | null = null;
+    for (const c of candidates) {
+      if (!(await isTaken(body, c.imageUrl))) { best = c; break; }
+    }
 
     if (best && best.score >= 0.42) {
       await writeCached(body, best);

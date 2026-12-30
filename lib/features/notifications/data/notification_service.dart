@@ -59,7 +59,13 @@ class NotificationService {
   bool get isLocalReady => _localReady;
   String? get currentToken => _token;
 
-  Future<void> start() async {
+  Future<void>? _startFuture;
+
+  Future<void> start() => _startFuture ??= _start().catchError((Object error) {
+        debugPrint('[NOTIFICATIONS] Start failed: $error');
+      });
+
+  Future<void> _start() async {
     if (_started) return;
     _started = true;
 
@@ -492,6 +498,7 @@ class NotificationService {
   Future<void> updateLanguage(String languageCode) async {
     final normalized = languageCode.trim().toLowerCase().split(RegExp(r'[-_]')).first;
     if (normalized.isEmpty) return;
+    await _startFuture;
 
     final client = SupabaseService.client;
     final userId = _userId;

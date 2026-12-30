@@ -10,12 +10,17 @@ import 'core/bootstrap/edible_bootstrap_root.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  FirebaseMessaging.onBackgroundMessage(
-    edibleFirebaseMessagingBackgroundHandler,
-  );
+  // Never let optional services hold the first frame.
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ).timeout(const Duration(seconds: 4));
+    FirebaseMessaging.onBackgroundMessage(
+      edibleFirebaseMessagingBackgroundHandler,
+    );
+  } catch (error) {
+    debugPrint('[BOOT] Firebase unavailable: $error');
+  }
   AppRuntimeGuard.install();
   runApp(const EdibleBootstrapRoot());
 }

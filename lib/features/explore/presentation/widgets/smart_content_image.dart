@@ -1,4 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/services/content_image_resolver.dart';
 
@@ -167,13 +169,19 @@ class _SmartContentImageState extends State<SmartContentImage>
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.network(
-          image.imageUrl,
+        CachedNetworkImage(
+          // Cards need far fewer pixels than the detail header.
+          imageUrl: widget.showAttribution
+              ? image.imageUrl
+              : image.imageUrl.replaceFirst('/960px-', '/500px-'),
+          httpHeaders: const {'User-Agent': 'Edible/1.0 (com.mndrs.edible)'},
           fit: widget.fit,
-          cacheWidth: 900,
+          memCacheWidth: widget.showAttribution ? 900 : 500,
           filterQuality: FilterQuality.low,
-          gaplessPlayback: true,
-          errorBuilder: (context, error, stack) {
+          // Still downloading: a calm blank, not the "no photo" card.
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (context, url) => const ColoredBox(color: Color(0xFFF1EEE4)),
+          errorWidget: (context, url, error) {
             // Do NOT search again or swap to another image while scrolling.
             // The selected URL is intentionally stable for this content key.
             if (!_failed && mounted) {
@@ -191,7 +199,14 @@ class _SmartContentImageState extends State<SmartContentImage>
             left: 8,
             right: 8,
             bottom: 8,
-            child: DecoratedBox(
+            child: GestureDetector(
+              onTap: () {
+                final uri = Uri.tryParse(image.sourceUrl ?? '');
+                if (uri != null && uri.scheme == 'https') {
+                  launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.black54,
                 borderRadius: BorderRadius.circular(8),
@@ -209,6 +224,7 @@ class _SmartContentImageState extends State<SmartContentImage>
                   ),
                 ),
               ),
+            ),
             ),
           ),
       ],

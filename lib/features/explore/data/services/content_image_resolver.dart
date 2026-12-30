@@ -40,7 +40,7 @@ class ResolvedContentImage {
     final url = value['imageUrl']?.toString().trim() ?? '';
     if (url.isEmpty || !url.startsWith('https://')) return null;
     return ResolvedContentImage(
-      imageUrl: url,
+      imageUrl: ContentImageResolver.standardWidth(url),
       provider: value['provider']?.toString() ?? 'unknown',
       sourceUrl: value['sourceUrl']?.toString(),
       attribution: value['attribution']?.toString(),
@@ -54,7 +54,7 @@ class ContentImageResolver {
 
   static final instance = ContentImageResolver._();
 
-  static const _cacheFileName = 'edible_remote_image_cache_v2.json';
+  static const _cacheFileName = 'edible_remote_image_cache_v4.json';
   static const _maxConcurrentSearches = 8;
 
   final Map<String, Future<ResolvedContentImage?>> _inFlight = {};
@@ -62,6 +62,16 @@ class ContentImageResolver {
   final List<Future<void> Function()> _queue = [];
   int _running = 0;
   Future<Map<String, dynamic>>? _diskLoad;
+
+  /// image URL -> content key that owns it, so two places never share a photo.
+  final Map<String, String> _claims = {};
+
+  bool _claim(String url, String key) => _claims.putIfAbsent(url, () => key.split('|').first) == key.split('|').first;
+
+  /// Wikimedia only serves standard thumbnail widths.
+  static String standardWidth(String url) => url.contains('wikimedia.org')
+      ? url.replaceFirst(RegExp(r'/(1200|1400)px-'), '/960px-')
+      : url;
 
   // Keep the local key identical to the Edge Function/database cache key.
   // Do not transliterate Turkish characters: image_resolutions stores the
@@ -99,21 +109,25 @@ class ContentImageResolver {
     return future;
   }
 
+  Timer? _flushTimer;
+
   Future<void> _saveDiskCache(String key, ResolvedContentImage value) async {
     if (kIsWeb) return;
-    try {
-      final dir = await getApplicationSupportDirectory();
-      await dir.create(recursive: true);
-      final file = File('${dir.path}/$_cacheFileName');
-      final raw = await _loadDiskCache();
-      raw[key] = value.toJson();
-      final temp = File('${file.path}.tmp');
-      await temp.writeAsString(jsonEncode(raw), flush: true);
-      await temp.rename(file.path);
-      _diskLoad = Future.value(raw);
-    } catch (error) {
-      debugPrint('[IMAGE_CACHE] save failed: $error');
-    }
+    final raw = await _loadDiskCache();
+    raw[key] = value.toJson();
+    _flushTimer?.cancel();
+    _flushTimer = Timer(const Duration(seconds: 1), () async {
+      try {
+        final dir = await getApplicationSupportDirectory();
+        await dir.create(recursive: true);
+        final file = File('${dir.path}/$_cacheFileName');
+        final temp = File('${file.path}.tmp');
+        await temp.writeAsString(jsonEncode(raw), flush: true);
+        await temp.rename(file.path);
+      } catch (error) {
+        debugPrint('[IMAGE_CACHE] save failed: $error');
+      }
+    });
   }
 
   Future<ResolvedContentImage?> _readCached(String key) async {
@@ -160,7 +174,10 @@ class ContentImageResolver {
             'attribution': row['attribution'],
             'score': row['score'],
           });
-          if (image != null) _memoryCache[key] = image;
+          if (image != null) {
+            _memoryCache[key] = image;
+            unawaited(_saveDiskCache(key, image));
+          }
         }
         if (rows.length < pageSize) break;
         from += pageSize;
@@ -225,12 +242,16 @@ class ContentImageResolver {
       return manualResult;
     }
 
-    try {
-      await prefetchAll().timeout(const Duration(seconds: 8));
-    } catch (_) {}
-
-    final cached = await _readCached(key);
-    if (cached != null) return cached;
+    // Disk/memory first; only a miss waits (briefly) for the bulk download.
+    final warmUp = prefetchAll();
+    var cached = await _readCached(key);
+    if (cached == null) {
+      try {
+        await warmUp.timeout(const Duration(seconds: 2));
+      } catch (_) {}
+      cached = _memoryCache[key];
+    }
+    if (cached != null && _claim(cached.imageUrl, key)) return cached;
 
     final existing = _inFlight[key];
     if (existing != null) return existing;
@@ -255,14 +276,14 @@ class ContentImageResolver {
         debugPrint('[IMAGE_RESOLVER] transient failure: $error');
       }
 
-      if (remote != null) {
+      if (remote != null && _claim(remote.imageUrl, key)) {
         _memoryCache[key] = remote;
         await _saveDiskCache(key, remote);
         return remote;
       }
 
       final preferred = _cleanPreferredUrl(preferredUrl);
-      if (preferred != null) {
+      if (preferred != null && _claim(preferred, key)) {
         final fallback = ResolvedContentImage(
           imageUrl: preferred,
           provider: 'catalog',
@@ -339,7 +360,7 @@ class ContentImageResolver {
       final data = response.data;
       if (data is! Map) return null;
       final candidate = ResolvedContentImage(
-        imageUrl: data['imageUrl']?.toString().trim() ?? '',
+        imageUrl: standardWidth(data['imageUrl']?.toString().trim() ?? ''),
         provider: data['provider']?.toString() ?? 'unknown',
         sourceUrl: data['sourceUrl']?.toString(),
         attribution: data['attribution']?.toString(),

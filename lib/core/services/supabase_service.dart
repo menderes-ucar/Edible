@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
@@ -7,6 +9,7 @@ class SupabaseService {
 
   static bool _initialized = false;
   static bool _initializing = false;
+  static Future<Supabase>? _pending;
   static SupabaseClient? _client;
   static Object? _lastInitializationError;
 
@@ -30,15 +33,18 @@ class SupabaseService {
     _lastInitializationError = null;
 
     try {
-      final supabase = await Supabase.initialize(
+      // A retry after a timeout re-awaits the same initialization.
+      final pending = _pending ??= Supabase.initialize(
         url: config.supabaseUrl,
         anonKey: config.supabaseAnonKey,
       );
+      final supabase = await pending.timeout(const Duration(seconds: 12));
 
       _client = supabase.client;
       _initialized = true;
       return true;
     } catch (error) {
+      if (error is! TimeoutException) _pending = null;
       _initialized = false;
       _client = null;
       _lastInitializationError = error;

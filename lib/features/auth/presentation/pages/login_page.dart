@@ -50,9 +50,9 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _socialSignIn(Future<bool> Function() action) async {
     final auth = context.read<AuthProvider>();
     if (auth.isLoading) return;
-    final ok = await action();
+    await action();
     if (!mounted) return;
-    if (ok && auth.isAuthenticated) context.go(widget.returnLocation);
+    if (auth.isAuthenticated) context.go(widget.returnLocation);
   }
 
   Future<void> _submit() async {
