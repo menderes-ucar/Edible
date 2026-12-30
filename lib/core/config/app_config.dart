@@ -9,23 +9,24 @@ class AppConfig {
   final String supabaseUrl;
   final String supabaseAnonKey;
 
+  /// A build variable only replaces the built-in value when it is usable, so a
+  /// badly typed CI variable can no longer stop the app from starting.
   factory AppConfig.fromEnvironment() {
-    const environmentUrl = String.fromEnvironment('SUPABASE_URL');
-    const environmentAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-    final url = environmentUrl.trim().isNotEmpty
-        ? environmentUrl.trim()
-        : SupabaseProjectConfig.url.trim();
-
-    final key = environmentAnonKey.trim().isNotEmpty
-        ? environmentAnonKey.trim()
-        : SupabaseProjectConfig.anonKey.trim();
+    final url = _clean(const String.fromEnvironment('SUPABASE_URL'));
+    final key = _clean(const String.fromEnvironment('SUPABASE_ANON_KEY'));
+    final uri = Uri.tryParse(url);
+    final urlOk = uri != null && uri.scheme == 'https' && uri.host.contains('.');
+    final keyOk = key.startsWith('eyJ') || key.startsWith('sb_publishable_');
 
     return AppConfig(
-      supabaseUrl: url,
-      supabaseAnonKey: key,
+      supabaseUrl: urlOk ? url : SupabaseProjectConfig.url,
+      supabaseAnonKey: keyOk ? key : SupabaseProjectConfig.anonKey,
     );
   }
+
+  /// Removes stray spaces and quotes.
+  static String _clean(String value) =>
+      value.trim().replaceAll('"', '').replaceAll("'", '');
 
   bool get hasSupabaseCredentials =>
       _hasValidSupabaseUrl && _hasUsableAnonKey;
